@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Máquina de Tarô</title>
+<meta name="claude:search" content="Simulador de uma máquina de tarô retrô feita só de software: uma tela LCD verde-limão com moldura de rosas, um visor que gira as cartas ilustradas do tarô Rider-Waite-Smith como um painel split-flap e uma impressora que solta um recibo com a carta sorteada. O usuário navega com dois botões e um botão redondo, escolhe entre carta única, passado-presente-futuro ou carta da semana, e guarda os recibos impressos. Parece um gadget de bancada ou uma máquina de cartomante de fliperama.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Caveat:wght@600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: brincalhão e místico, como um gadget caseiro de bancada
+   IDEA: a própria máquina do vídeo, redesenhada em CSS: o hardware vira tela
+   PICTURE: carcaça bege e cinza, LCD verde-limão com rosas, visor de cartas, impressora térmica
+   COLOUR and TYPE: tapete de corte verde-petróleo, plástico bege, LCD #c9ef1e; IM Fell para a tela, Caveat no visor, Courier no recibo
+   LAYOUT: máquina no topo como peça principal, bandeja de recibos e "como funciona" embaixo */
+:root{color-scheme:dark;--bg:#16453f;--grid:#1d554d;--ink:#eef3e6;--mute:#b9cfc4;--shell:#e4dccb;--shell2:#cfc6b2;--grey:#8d9093;--grey2:#6e7174;--lcd:#c9ef1e;--lcdink:#2d3410;--rose:#c9302c;--paper:#f3efe2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px;color:var(--ink);font:16px/1.55 "IM Fell English",Georgia,serif;overflow-x:clip}
+h1,h2{font-family:"IM Fell English SC",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(20px,4vw,48px) max(4vw,14px)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #ffd34d;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:760px;margin:auto;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.top h1{font-size:clamp(30px,6vw,46px)}
+.keys{color:var(--mute);font-size:14px}
+.mach{max-width:760px;margin:22px auto 0;display:grid;grid-template-columns:1.55fr 1fr;gap:0 3%;filter:drop-shadow(0 18px 24px rgba(0,0,0,.35))}
+.unit{background:var(--grey);border-radius:14px 14px 0 0;padding:4% 5% 6%;position:relative;box-shadow:inset 0 2px 0 rgba(255,255,255,.25),inset 0 -6px 0 var(--grey2)}
+.left{background:var(--shell);box-shadow:inset 0 2px 0 #fff8,inset 0 -6px 0 var(--shell2)}
+.logo{display:flex;gap:8px;align-items:center;border:2px solid var(--shell2);border-radius:6px;padding:4px 10px;color:#a49b86;font:700 clamp(11px,2.4vw,17px)/1 "Courier Prime",monospace;letter-spacing:.12em;box-shadow:inset 1px 1px 0 #fff7}
+.slot{height:clamp(10px,2.2vw,16px);background:#1b1b1b;border-radius:4px;margin:7% 2% 5%;box-shadow:0 2px 0 #fff8}
+.bezel{background:var(--grey);padding:4%;border-radius:10px;box-shadow:inset 0 3px 8px rgba(0,0,0,.4)}
+.lcd{aspect-ratio:4/3;background:var(--lcd);border-radius:4px;position:relative;overflow:hidden;color:var(--lcdink);box-shadow:inset 0 0 18px rgba(80,110,0,.45)}
+.lcd::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 3px);pointer-events:none}
+.frame{position:absolute;inset:0;width:100%;height:100%}
+.scr{position:absolute;inset:14% 9%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4%}
+.scr .t{font-family:"IM Fell English SC",serif;font-size:clamp(13px,3.3vw,24px);line-height:1.05}
+.scr .s{font-family:"IM Fell English SC",serif;font-size:clamp(9px,1.9vw,13px);letter-spacing:.06em}
+.scr .b{font-size:clamp(8.5px,1.75vw,13px);line-height:1.25;max-width:32em}
+.scr .big{font-family:"IM Fell English SC",serif;font-size:clamp(14px,3.6vw,27px)}
+.res{display:flex;gap:5%;align-items:center;text-align:start;width:100%}.res>div{flex:1}.res .b{margin-top:3%}
+.lci{width:27%;flex:none;aspect-ratio:300/494;object-fit:cover;filter:grayscale(1) contrast(1.4);mix-blend-mode:multiply;border-radius:2px}.lci.rev{transform:rotate(180deg)}
+.arr{font-size:clamp(8px,1.5vw,11px);opacity:.55;line-height:1}
+.dots::after{content:"";animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.rcwrap{position:absolute;left:12%;right:12%;top:calc(var(--slotY,25%));z-index:5;pointer-events:none}
+</style>
+
+<section class="band" aria-label="Máquina">
+  <div class="top">
+    <h1>Máquina de Tarô</h1>
+    <span class="keys">Teclado: ↑ ↓ e Enter</span>
+  </div>
+
+  <div class="mach">
+    <div class="unit left" id="left">
+      <div class="logo"><span>∞</span><span>MÁQUINA DE TARÔ</span></div>
+      <div class="slot" id="slot"></div>
+      <div class="rcwrap" id="rcwrap"></div>
+      <div class="bezel">
+        <div class="lcd" aria-live="polite">
+          <svg class="frame" viewBox="0 0 400 300" aria-hidden="true">
+            <defs>
+              <g id="rose"><path d="M-14 4q-10-12 4-14M14 4q10-12-4-14" stroke="#3f6b1d" stroke-width="3" fill="none"/><ellipse cx="-14" cy="-3" rx="7" ry="3.5" fill="#4b7d22" transform="rotate(-30 -14 -3)"/><ellipse cx="15" cy="-2" rx="7" ry="3.5" fill="#4b7d22" transform="rotate(30 15 -2)"/><circle r="8" fill="var(--rose)"/><circle r="4.5" fill="#8e1d1b"/><path d="M-4-2q4-5 8 0" stroke="#e9675f" stroke-width="1.5" fill="none"/></g>
+              <g id="vine"><path d="M0 0q30-10 60 0t60 0" stroke="#3f6b1d" stroke-width="2.4" fill="none"/><ellipse cx="30" cy="-6" rx="6" ry="2.6" fill="#4b7d22"/><ellipse cx="90" cy="5" rx="6" ry="2.6" fill="#4b7d22"/></g>
+            </defs>
+            <use href="#vine" x="30" y="16"/><use href="#vine" x="250" y="16"/><use href="#vine" x="30" y="286"/><use href="#vine" x="250" y="286"/>
+            <use href="#rose" x="22" y="20"/><use href="#rose" x="378" y="20"/><use href="#rose" x="22" y="282"/><use href="#rose" x="378" y="282"/>
+            <use href="#rose" x="200" y="290" transform="scale(1)"/>
+          </svg>
+          <div class="scr" id="scr"></div>
+        </div>
+      </div>
+    </div>
+
+    <style>
+    .right{display:flex;flex-direction:column}
+    .window{flex:1;background:#2c2d2f;border-radius:8px;padding:9% 8%;display:flex;flex-direction:column;justify-content:center;box-shadow:inset 0 4px 10px #000a}
+    .card{aspect-ratio:2.4/3.6;background:#f4efe2;border-radius:6px;position:relative;overflow:hidden;color:#2b46a8;font-family:Caveat,cursive;perspective:500px;box-shadow:0 6px 0 #d9d2bf,0 12px 0 #cfc7b3}
+    .card .n{position:absolute;top:5%;right:8%;font-size:clamp(14px,3.2vw,24px)}
+    .card .nm{position:absolute;inset:22% 6% 8%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(17px,4.2vw,32px);line-height:1}
+    .card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .card img:not([hidden])~.n{background:#f4efe2e0;border-radius:4px;padding:0 5px;top:3%;right:4%;font-size:clamp(12px,2.6vw,18px)}
+    .card img:not([hidden])~.nm{display:none}
+    .card .tab{position:absolute;top:0;left:38%;width:24%;height:9%;background:var(--grey2);border-radius:0 0 4px 4px}
+    .card::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#0002}
+    .flap{position:absolute;left:0;right:0;top:0;height:50%;background:#efe8d8;transform-origin:bottom;animation:flap .13s ease-in forwards;border-bottom:1px solid #0002}
+    @keyframes flap{to{transform:rotateX(-90deg)}}
+    .led{display:flex;gap:6px;justify-content:center;margin-top:10%}
+    .led i{width:8px;height:8px;border-radius:50%;background:#3a3a3a}
+    .led i.on{background:#ff4b3e;box-shadow:0 0 8px #ff4b3e}
+    .led i.g.on{background:#7cff5a;box-shadow:0 0 8px #7cff5a}
+    </style>
+    <div class="unit right">
+      <div class="window">
+        <div class="card" id="card"><img id="ci" alt="" hidden><span class="tab"></span><span class="n" id="cn">0</span><span class="nm" id="cm">Início!</span></div>
+      </div>
+      <div class="led"><i class="g on" id="ledG"></i><i id="ledR"></i></div>
+    </div>
+
+    <style>
+    .base{grid-column:1/-1;background:var(--shell);border-radius:0 0 16px 16px;padding:5% 6% 6%;display:flex;align-items:center;gap:5%;box-shadow:inset 0 3px 0 #fff8,inset 0 -8px 0 var(--shell2)}
+    .key{width:clamp(48px,11vw,74px);height:clamp(44px,8vw,56px);border:0;border-radius:8px;background:var(--grey);color:#e9ebec;font-size:15px;box-shadow:0 5px 0 var(--grey2),inset 0 2px 0 #fff4;transition:transform .06s,box-shadow .06s}
+    .key:active,.key.down{transform:translateY(4px);box-shadow:0 1px 0 var(--grey2)}
+    .round{width:clamp(56px,12vw,80px);height:clamp(56px,12vw,80px);border-radius:50%;margin-left:auto}
+    .lbl{font:12px "Courier Prime",monospace;color:#8f8672;display:block;text-align:center;margin-top:8px}
+    </style>
+    <div class="base">
+      <div><button class="key" id="bUp" aria-label="Para cima">▲</button><span class="lbl">cima</span></div>
+      <div><button class="key" id="bDn" aria-label="Para baixo">▼</button><span class="lbl">baixo</span></div>
+      <div style="margin-left:auto"><button class="key round" id="bOk" aria-label="Selecionar">●</button><span class="lbl">ok</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.wrap{max-width:760px;margin:auto}
+.wrap h2{font-size:clamp(24px,4.6vw,32px);margin-bottom:6px}
+.note{color:var(--mute);font-size:15px;margin:0 0 16px}
+.tray{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 16px}
+.tray:empty::before{content:"Nenhum recibo ainda. Faça uma leitura e escolha imprimir.";color:var(--mute);font-style:italic}
+.rc{flex:none;width:min(290px,78vw);background:var(--paper);color:#222;font:13px/1.4 "Courier Prime",monospace;padding:18px 16px 14px;text-align:center;scroll-snap-align:start;box-shadow:0 6px 14px rgba(0,0,0,.3);-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 6px) no-repeat,radial-gradient(circle 5px at 50% 100%,transparent 98%,#000) bottom/10px 7px repeat-x;mask:linear-gradient(#000 0 0) top/100% calc(100% - 6px) no-repeat,radial-gradient(circle 5px at 50% 100%,transparent 98%,#000) bottom/10px 7px repeat-x}
+.rc h3{font:400 20px/1.1 "Courier Prime",monospace;margin:4px 0 10px}
+.rc .sm{font-size:11px;letter-spacing:.08em}
+.rc .art{width:96px;height:158px;display:block;margin:8px auto 12px;filter:grayscale(1) contrast(1.35) brightness(1.05);mix-blend-mode:multiply}
+.rc .art.rev{transform:rotate(180deg)}
+.rc hr{border:0;border-top:1px dashed #999;margin:12px 20%}
+.rc .pos{font-size:11px;letter-spacing:.12em;margin-top:14px}
+.rc .cp{margin-top:10px;background:none;border:1px solid #999;border-radius:4px;padding:6px 12px;min-height:36px;font:12px "Courier Prime",monospace;color:#333}
+.rcwrap .rc{width:100%;margin:auto;overflow:hidden;height:0;transition:height 3s steps(30);box-shadow:0 4px 10px rgba(0,0,0,.3)}
+.rcwrap .rc.gone{transition:transform .6s ease-in,opacity .6s;transform:translateY(140%);opacity:0}
+.rcwrap .cp{display:none}
+</style>
+<section class="band wrap" aria-label="Recibos">
+  <h2>Bandeja de recibos</h2>
+  <p class="note">A impressora térmica virou isso: cada leitura impressa cai aqui. Deslize para ver as anteriores.</p>
+  <div class="tray" id="tray"></div>
+</section>
+
+<style>
+.states{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.states span{padding:6px 12px;border-radius:999px;border:1px solid #ffffff33;font:13px "Courier Prime",monospace;color:var(--mute)}
+.states span.on{background:var(--lcd);color:var(--lcdink);border-color:var(--lcd)}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin:0;padding:0;list-style:none}
+.parts li{border-top:1px solid #ffffff33;padding-top:10px}
+.parts b{font-family:"IM Fell English SC",serif;font-weight:400;font-size:19px;display:block}
+.parts span{color:var(--mute);font-size:15px}
+</style>
+<section class="band wrap" aria-label="Como funciona">
+  <h2>Como funciona por dentro</h2>
+  <p class="note">O programa é uma máquina de estados. O estado aceso abaixo é onde a máquina está agora; cada botão só faz algo no estado certo.</p>
+  <div class="states" id="states"></div>
+  <ul class="parts">
+    <li><b>Baralho</b><span>Uma lista com as 78 cartas, cada uma ligada à sua imagem do tarô Rider-Waite-Smith (pasta <code>cartas/</code>). Os 22 arcanos maiores têm texto próprio; os 56 menores combinam o tema do naipe com o tema do número.</span></li>
+    <li><b>Sorteio</b><span>Embaralhamento de Fisher–Yates com números aleatórios do navegador, mais 50% de chance de a carta sair invertida.</span></li>
+    <li><b>Carta da semana</b><span>Usa o ano e o número da semana como semente: todo mundo vê a mesma carta até domingo.</span></li>
+    <li><b>Visor de cartas</b><span>Substitui o motor: troca de carta várias vezes, cada vez mais devagar, até parar na sorteada.</span></li>
+    <li><b>Impressora</b><span>Um recibo em HTML que cresce aos trancos para fora da fenda e depois cai na bandeja.</span></li>
+    <li><b>Botões</b><span>▲ ▼ navegam, ● confirma. O teclado faz o mesmo com as setas e Enter.</span></li>
+  </ul>
+</section>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="p-paus" viewBox="0 0 24 24"><path d="M12 2v20M12 7l-4-3M12 11l4-3M12 16l-4-3" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="p-copas" viewBox="0 0 24 24"><path d="M5 3h14c0 6-3 9-7 9s-7-3-7-9zM12 12v6M8 21h8" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round"/></symbol>
+  <symbol id="p-espadas" viewBox="0 0 24 24"><path d="M12 2l2 4v11h-4V6zM6 17h12M12 17v5" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></symbol>
+  <symbol id="p-ouros" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.2" fill="none"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.6" fill="none"/></symbol>
+</svg>
+
+<script>
+{
+/* ============ 1. DADOS: o baralho ============ */
+const MAIORES = [
+ ["O Louco","0","Ar","Urano","Um salto no desconhecido. Confie no começo, mesmo sem enxergar o caminho inteiro.","Impulso sem direção. Olhe onde pisa antes de saltar."],
+ ["O Mago","I","Ar","Mercúrio","Você já tem as ferramentas. Concentre a vontade e transforme ideia em ação.","Talento disperso ou usado para iludir. Alinhe intenção e gesto."],
+ ["A Alta Sacerdotisa","II","Água","Lua","A resposta mora no silêncio. Escute a intuição antes de agir.","Ruído interno e segredos. Volte ao que você já sabe por dentro."],
+ ["A Imperatriz","III","Terra","Vênus","Fertilidade, cuidado e abundância. Deixe crescer o que você plantou.","Descuido consigo mesmo. Nutra a si antes de nutrir os outros."],
+ ["O Imperador","IV","Fogo","Áries","Estrutura e firmeza. Crie regras que protejam o que importa.","Rigidez e controle demais. Autoridade não é dominação."],
+ ["O Hierofante","V","Terra","Touro","Tradição e aprendizado. Um mestre ou um caminho conhecido ajuda agora.","Questione regras que já não servem. Encontre sua própria fé."],
+ ["Os Enamorados","VI","Ar","Gêmeos","Uma escolha do coração. Alinhe seus valores aos seus afetos.","Dúvida e desequilíbrio. Decida a partir do que você valoriza."],
+ ["O Carro","VII","Água","Câncer","Vitória pela determinação. Segure as rédeas e avance.","Forças puxando para lados opostos. Recupere o rumo."],
+ ["A Força","VIII","Fogo","Leão","Coragem gentil. Doma-se o instinto com paciência, não com violência.","Insegurança ou raiva guardada. Seja gentil com a sua própria fera."],
+ ["O Eremita","IX","Terra","Virgem","Recolhimento e busca interior. Sua própria luz guia o caminho.","Isolamento demais. Volte a dividir a sua luz."],
+ ["A Roda da Fortuna","X","Fogo","Júpiter","Os ciclos giram. Aproveite a virada da maré.","Resistência à mudança. O que desce também volta a subir."],
+ ["A Justiça","XI","Ar","Libra","Causa e efeito. Decida com honestidade e equilíbrio.","Evasão ou injustiça. Assuma a sua parte."],
+ ["O Pendurado","XII","Água","Netuno","Pausa e entrega. Olhar de outro ângulo revela a saída.","Adiamento sem sentido. Pare de esperar o momento perfeito."],
+ ["A Morte","XIII","Água","Escorpião","Um fim que abre espaço. Deixe ir o que já terminou.","Apego ao que acabou. A transformação pede licença para entrar."],
+ ["A Temperança","XIV","Fogo","Sagitário","Equilíbrio e paciência. Misture os opostos na medida certa.","Excesso e pressa. Reajuste as doses."],
+ ["O Diabo","XV","Terra","Capricórnio","Correntes que você mesmo aceitou. Dê nome ao medo ou ao vício.","A libertação começa. As correntes eram mais frouxas do que pareciam."],
+ ["A Torre","XVI","Fogo","Marte","Ruptura súbita. O que era falso cai para o verdadeiro aparecer.","Mudança evitada. Melhor ceder do que desabar."],
+ ["A Estrela","XVII","Ar","Aquário","Esperança e cura. Depois da tempestade, a calma.","Fé abalada. Pequenos gestos reacendem a confiança."],
+ ["A Lua","XVIII","Água","Peixes","Sonhos e ilusões. Nem tudo é o que parece: avance com cuidado.","A névoa se dissipa. O medo perde força quando ganha nome."],
+ ["O Sol","XIX","Fogo","Sol","Alegria, clareza e vitalidade. Mostre-se como você é.","Brilho encoberto. A alegria está aí, só precisa de espaço."],
+ ["O Julgamento","XX","Fogo","Plutão","Despertar e chamado. Hora de responder à sua vocação.","Autocrítica pesada demais. Perdoe-se e siga."],
+ ["O Mundo","XXI","Terra","Saturno","Conclusão e integração. Um ciclo se completa.","Falta um último passo. Termine antes de começar outro."]
+];
+const NAIPES = [
+ {id:"paus",nome:"Paus",el:"Fogo",t:"na ação e na criatividade"},
+ {id:"copas",nome:"Copas",el:"Água",t:"nas emoções e nos laços"},
+ {id:"espadas",nome:"Espadas",el:"Ar",t:"nas ideias e nas palavras"},
+ {id:"ouros",nome:"Ouros",el:"Terra",t:"no trabalho e no dinheiro"}
+];
+// {t} é trocado pelo tema do naipe
+const NUMEROS = [
+ ["Ás","Uma semente nova {t}. Aceite o convite enquanto ele está quente.","Um começo travado {t}. Espere a hora ou mude a abordagem."],
+ ["Dois","Escolha ou parceria {t}. Dois caminhos pedem equilíbrio.","Indecisão {t}. Adiar também é escolher."],
+ ["Três","Crescimento {t}. A colaboração faz o projeto se expandir.","Desencontros {t}. Revise os combinados."],
+ ["Quatro","Estabilidade {t}. Um alicerce firme permite descansar.","Estagnação {t}. Segurança demais vira prisão."],
+ ["Cinco","Atrito {t}. Uma perda ou disputa ensina o que importa.","O conflito {t} começa a se resolver. Solte o orgulho."],
+ ["Seis","Harmonia {t}. Dar e receber voltam ao equilíbrio.","Desequilíbrio {t}. Observe quem dá e quem só recebe."],
+ ["Sete","Desafio {t}. Defenda sua posição e avalie com calma.","Cansaço {t}. Escolha quais batalhas valem a pena."],
+ ["Oito","Movimento rápido {t}. Esforço e foco trazem avanço.","Energia presa {t}. Pare e reorganize antes de seguir."],
+ ["Nove","Quase lá {t}. Resiliência e orgulho do que foi construído.","Ansiedade {t}. O peso é menor do que a mente diz."],
+ ["Dez","Um ciclo completo {t}. Colha, mas repare no que ficou pesado.","Sobrecarga {t}. Solte o que não precisa carregar sozinho."],
+ ["Valete","Uma notícia ou curiosidade {t}. Aprenda como iniciante.","Imaturidade {t}. Escute antes de agir."],
+ ["Cavaleiro","Ação intensa {t}. Avance com coragem.","Pressa {t}. Velocidade sem direção é só desgaste."],
+ ["Rainha","Maestria interior {t}. Cuide com sabedoria e calor.","Insegurança {t}. Volte ao seu centro."],
+ ["Rei","Liderança madura {t}. Assuma a responsabilidade com visão.","Controle demais {t}. Lidere sem dominar."]
+];
+const DECK = [];
+MAIORES.forEach(([nome,rom,el,astro,up,rev])=>DECK.push({maior:true,nome,rom,el,astro,up,rev}));
+NAIPES.forEach(n=>NUMEROS.forEach(([r,up,rev],i)=>DECK.push({maior:false,nome:`${r} de ${n.nome}`,rank:i+1,naipe:n,el:n.el,up:up.replace("{t}",n.t),rev:rev.replace("{t}",n.t)})));
+DECK.forEach((c,i)=>{c.num=i+1;c.img=`cartas/${String(i+1).padStart(2,"0")}.jpg`});
+// pré-carrega as imagens para o visor girar sem engasgar
+DECK.forEach(c=>{const im=new Image();im.src=c.img});
+
+const MODOS = [
+ {nome:"Carta Única",n:1},
+ {nome:"Passado, Presente, Futuro",n:3,pos:["Passado","Presente","Futuro"]},
+ {nome:"Carta da Semana",n:1,semana:true}
+];
+
+/* ============ 2. SORTE: aleatório e semente da semana ============ */
+const rnd = ()=>{try{return crypto.getRandomValues(new Uint32Array(1))[0]/2**32}catch(e){return Math.random()}};
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/2**32}}
+function semanaISO(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const w=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-w);const y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));return[t.getUTCFullYear(),Math.ceil(((t-y0)/864e5+1)/7)]}
+function sortear(modo){
+  const r = modo.semana ? mulberry((()=>{const[y,w]=semanaISO(new Date());return y*100+w})()) : rnd;
+  const idx=[...DECK.keys()];
+  for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]} // Fisher–Yates
+  return idx.slice(0,modo.n).map(i=>({c:DECK[i],inv:r()<.5}));
+}
+
+/* ============ 3. "HARDWARE" virtual ============ */
+const $=id=>document.getElementById(id);
+const scr=$("scr"),card=$("card");
+let ac=null;
+function bip(f=900,d=.03,v=.04,tipo="square"){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=tipo;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const dormir=ms=>new Promise(r=>setTimeout(r,ms));
+
+// visor de cartas (substitui o motor com cartões físicos)
+function mostrarCarta(n,nome){
+  $("cn").textContent=n;$("cm").textContent=nome;
+  const ci=$("ci");if(n>0){ci.src=DECK[n-1].img;ci.alt=nome;ci.hidden=false}else{ci.hidden=true;ci.alt=""}
+  const f=document.createElement("div");f.className="flap";card.appendChild(f);
+  setTimeout(()=>f.remove(),160);bip(200+rnd()*80,.02,.05,"triangle");
+}
+async function girarAte(alvo){
+  const passos=16;
+  for(let i=0;i<passos;i++){
+    const c=DECK[Math.floor(rnd()*DECK.length)];
+    mostrarCarta(c.num,c.nome);
+    await dormir(55+i*i*1.4); // desacelera como um motor parando
+  }
+  mostrarCarta(alvo.num,alvo.nome);
+  await dormir(500);
+}
+
+// desenho da carta no recibo
+function arte(c,inv){
+  return `<img class="art${inv?" rev":""}" src="${c.img}" alt="${c.nome}">`;
+}
+function arteSVG(c,inv){ // desenho antigo, sem imagem (não usado)
+  let d="";
+  if(c.maior){d=`<path d="M30 16l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="30" y="66" text-anchor="middle" font-size="${c.rom.length>3?15:20}" font-family="Georgia,serif" fill="currentColor">${c.rom}</text>`}
+  else{
+    const p=`#p-${c.naipe.id}`;
+    if(c.rank>10){d=`<use href="${p}" x="18" y="22" width="24" height="24"/><text x="30" y="76" text-anchor="middle" font-size="18" font-family="Georgia,serif" fill="currentColor">${["V","C","Ra","R"][c.rank-11]}</text>`}
+    else if(c.rank===1){d=`<use href="${p}" x="12" y="32" width="36" height="36"/>`}
+    else{const n=c.rank,cols=n<=3?1:2,rows=Math.ceil(n/cols);
+      for(let k=0;k<n;k++){const r=Math.floor(k/cols),col=k%cols,last=cols===2&&n%2&&k===n-1;
+        const x=last?24:(cols===1?24:14+col*20),y=12+(r+.5)*(76/rows)-6;d+=`<use href="${p}" x="${x}" y="${y.toFixed(1)}" width="12" height="12"/>`}}
+  }
+  return `<svg class="art${inv?" rev":""}" viewBox="0 0 60 100" aria-hidden="true"><rect x="2" y="2" width="56" height="96" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>${d}</svg>`;
+}
+function recibo(modo,tiragem){
+  const data=new Date().toLocaleDateString("pt-BR");
+  const partes=tiragem.map((x,i)=>`${modo.pos?`<div class="pos">— ${modo.pos[i].toUpperCase()} —</div>`:""}
+    <h3>${x.c.nome}</h3>${arte(x.c,x.inv)}
+    <div>Orientação: ${x.inv?"Invertida":"Normal"}<br>Elemento: ${x.c.el}<br>${x.c.maior?"Astro: "+x.c.astro:"Naipe: "+x.c.naipe.nome}</div>
+    <hr><div>${x.inv?x.c.rev:x.c.up}</div>`).join("");
+  const el=document.createElement("article");el.className="rc";
+  el.innerHTML=`<div class="sm">MÁQUINA DE TARÔ</div><div class="sm">${modo.nome.toUpperCase()} · ${data}</div>${partes}<hr><div class="sm">até a próxima</div><button class="cp">Copiar texto</button>`;
+  return el;
+}
+async function imprimir(el){
+  const w=$("rcwrap");w.innerHTML="";w.appendChild(el);
+  const alvo=Math.min(el.scrollHeight,320);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.style.height=alvo+"px"));
+  for(let i=0;i<30;i++){bip(1400+rnd()*300,.012,.015);await dormir(100)}
+  await dormir(900);
+  el.classList.add("gone");await dormir(650);
+  const copia=el.cloneNode(true);copia.className="rc";copia.style.height="";
+  $("tray").prepend(copia);w.innerHTML="";
+}
+
+/* ============ 4. MÁQUINA DE ESTADOS ============ */
+const ESTADOS={boot:"Despertar",menu:"Menu",adivinhando:"Adivinhando",resultado:"Resultado",imprimir:"Imprimir?",imprimindo:"Imprimindo",tchau:"Até a próxima"};
+const S={st:"boot",modo:0,tiragem:[],pag:0};
+const titulo=`<div class="t">A Máquina de Tarô</div>`;
+function tela(){
+  const m=MODOS[S.modo];let h="";
+  switch(S.st){
+    case"boot":h=`${titulo}<div class="s dots">despertando</div>`;break;
+    case"menu":{const extra=m.semana?`<div class="s">semana ${semanaISO(new Date())[1]}</div>`:"";
+      h=`${titulo}<div class="arr">▲</div><div class="big">${m.nome}</div><div class="arr">▼</div>${extra}<div class="s">aperte ● para começar</div>`;break}
+    case"adivinhando":h=`<div class="t dots">Adivinhando</div>${m.pos?`<div class="s">${m.pos[S.pag]}</div>`:""}`;break;
+    case"resultado":{const x=S.tiragem[S.pag];
+      h=`<div class="res"><img class="lci${x.inv?" rev":""}" src="${x.c.img}" alt=""><div>${m.pos?`<div class="s">${m.pos[S.pag]} · ${S.pag+1}/3</div>`:""}<div class="t">${x.c.nome}</div><div class="s">${x.inv?"invertida":"normal"}</div><div class="b">${x.inv?x.c.rev:x.c.up}</div></div></div><div class="s">${m.pos?"▲▼ ver cartas · ":""}● continuar</div>`;break}
+    case"imprimir":h=`<div class="t">Imprimir recibo?</div><div class="s">▲ sim &nbsp;&nbsp; ▼ não</div>`;break;
+    case"imprimindo":h=`<div class="t dots">Imprimindo</div>`;break;
+    case"tchau":h=`<div class="t">Até a próxima…</div>`;break;
+  }
+  scr.innerHTML=h;
+  $("states").innerHTML=Object.entries(ESTADOS).map(([k,v])=>`<span class="${k===S.st?"on":""}">${v}</span>`).join("");
+  $("ledR").classList.toggle("on",["adivinhando","imprimindo"].includes(S.st));
+}
+function ir(st){S.st=st;tela()}
+
+async function adivinhar(){
+  const m=MODOS[S.modo];S.tiragem=sortear(m);
+  for(S.pag=0;S.pag<m.n;S.pag++){ir("adivinhando");await girarAte(S.tiragem[S.pag].c)}
+  S.pag=0;if(m.n>1)mostrarCarta(S.tiragem[0].c.num,S.tiragem[0].c.nome);ir("resultado");
+}
+async function despedir(){ir("tchau");await dormir(2200);mostrarCarta(0,"Início!");ir("menu")}
+
+function entrada(b){
+  const m=MODOS[S.modo];
+  bip(b==="ok"?660:520,.04,.05);
+  switch(S.st){
+    case"menu":
+      if(b==="up")S.modo=(S.modo+MODOS.length-1)%MODOS.length;
+      if(b==="dn")S.modo=(S.modo+1)%MODOS.length;
+      if(b==="ok")return adivinhar();
+      return tela();
+    case"resultado":
+      if(b==="ok")return ir("imprimir");
+      if(m.n>1){S.pag=(S.pag+(b==="up"?m.n-1:1))%m.n;const c=S.tiragem[S.pag].c;mostrarCarta(c.num,c.nome);tela()}
+      return;
+    case"imprimir":
+      if(b==="up"){ir("imprimindo");return imprimir(recibo(m,S.tiragem)).then(despedir)}
+      if(b==="dn")return despedir();
+      return;
+    default:return; // boot, adivinhando, imprimindo, tchau: botões ignorados
+  }
+}
+
+/* ============ 5. BOTÕES E TECLADO ============ */
+const mapa={bUp:"up",bDn:"dn",bOk:"ok"};
+Object.entries(mapa).forEach(([id,b])=>$(id).addEventListener("click",()=>entrada(b)));
+document.addEventListener("keydown",e=>{
+  if(e.target.closest&&e.target.closest("button")&&(e.key==="Enter"||e.key===" "))return; // o próprio botão já dispara click
+  const b={ArrowUp:"up",ArrowDown:"dn",Enter:"ok"," ":"ok"}[e.key];if(!b)return;
+  e.preventDefault();const id=Object.keys(mapa).find(k=>mapa[k]===b);
+  $(id).classList.add("down");setTimeout(()=>$(id).classList.remove("down"),110);entrada(b);
+});
+$("tray").addEventListener("click",async e=>{
+  const bt=e.target.closest(".cp");if(!bt)return;
+  const rc=bt.closest(".rc");const txt=rc.innerText.replace("Copiar texto","").trim();
+  try{await navigator.clipboard.writeText(txt);bt.textContent="Copiado"}catch(err){bt.textContent="Não deu para copiar"}
+  setTimeout(()=>bt.textContent="Copiar texto",1600);
+});
+
+// posição da fenda da impressora → de onde o recibo sai
+function posFenda(){const l=$("left"),s=$("slot");$("rcwrap").style.setProperty("--slotY",(s.offsetTop+s.offsetHeight-2)+"px")}
+new ResizeObserver(posFenda).observe($("left"));
+
+tela();
+setTimeout(()=>ir("menu"),1800);
+}
+</script>
+</body>
+</html>
