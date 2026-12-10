@@ -6,7 +6,15 @@ Versão só em software de uma máquina de tarô de bancada: tela LCD, visor que
 
 Abra `index.html` no navegador. Use os botões da máquina ou o teclado (↑ ↓ e Enter).
 
-Modos: **Carta Única**, **Passado, Presente, Futuro** e **Carta da Semana** (a mesma carta para todo mundo até domingo).
+O menu começa em **Carta Única**, que é só a tela inicial (o ● não sorteia nada ali). Use ▲ ▼ para escolher uma leitura:
+
+- **Passado, Presente, Futuro**
+- **Carta da Semana** (a mesma carta para todo mundo até domingo)
+- **Relacionamentos** (amor, família e amigos)
+- **Conselho Financeiro**
+- **Trabalho & Estudos**
+
+Nas leituras por área, cada arcano maior tem um conselho próprio; nos menores, o conselho junta o sentido do número com uma dica do naipe para aquela área.
 
 ## Como o código é organizado
 

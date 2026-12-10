@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Máquina de Tarô</title>
-<meta name="claude:search" content="Simulador de uma máquina de tarô retrô feita só de software: uma tela LCD verde-limão com moldura de rosas, um visor que gira as cartas ilustradas do tarô Rider-Waite-Smith como um painel split-flap e uma impressora que solta um recibo com a carta sorteada. O usuário navega com dois botões e um botão redondo, escolhe entre carta única, passado-presente-futuro ou carta da semana, e guarda os recibos impressos. Parece um gadget de bancada ou uma máquina de cartomante de fliperama.">
+<meta name="claude:search" content="Simulador de uma máquina de tarô retrô feita só de software: uma tela LCD verde-limão com moldura de rosas, um visor que gira as cartas ilustradas do tarô Rider-Waite-Smith como um painel split-flap e uma impressora que solta um recibo com a carta sorteada. O usuário navega com dois botões e um botão redondo, escolhe entre passado-presente-futuro, carta da semana, relacionamentos, conselho financeiro ou trabalho e estudos, e guarda os recibos impressos. Parece um gadget de bancada ou uma máquina de cartomante de fliperama.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Caveat:wght@600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -43,6 +43,7 @@ button{font:inherit;cursor:pointer}
 .scr .s{font-family:"IM Fell English SC",serif;font-size:clamp(9px,1.9vw,13px);letter-spacing:.06em}
 .scr .b{font-size:clamp(8.5px,1.75vw,13px);line-height:1.25;max-width:32em}
 .scr .big{font-family:"IM Fell English SC",serif;font-size:clamp(14px,3.6vw,27px)}
+.scr.tight{inset:11% 7% 10%;gap:2%}
 .res{display:flex;gap:5%;align-items:center;text-align:start;width:100%}.res>div{flex:1}.res .b{margin-top:3%}
 .lci{width:27%;flex:none;aspect-ratio:300/494;object-fit:cover;filter:grayscale(1) contrast(1.4);mix-blend-mode:multiply;border-radius:2px}.lci.rev{transform:rotate(180deg)}
 .arr{font-size:clamp(8px,1.5vw,11px);opacity:.55;line-height:1}
@@ -161,6 +162,7 @@ button{font:inherit;cursor:pointer}
     <li><b>Carta da semana</b><span>Usa o ano e o número da semana como semente: todo mundo vê a mesma carta até domingo.</span></li>
     <li><b>Visor de cartas</b><span>Substitui o motor: troca de carta várias vezes, cada vez mais devagar, até parar na sorteada.</span></li>
     <li><b>Impressora</b><span>Um recibo em HTML que cresce aos trancos para fora da fenda e depois cai na bandeja.</span></li>
+    <li><b>Leituras por área</b><span>Relacionamentos, Finanças e Trabalho &amp; Estudos: cada arcano maior tem um conselho próprio por área; nos menores, o conselho junta o sentido do número com uma dica do naipe para aquela área.</span></li>
     <li><b>Botões</b><span>▲ ▼ navegam, ● confirma. O teclado faz o mesmo com as setas e Enter.</span></li>
   </ul>
 </section>
@@ -229,10 +231,64 @@ DECK.forEach((c,i)=>{c.num=i+1;c.img=`cartas/${String(i+1).padStart(2,"0")}.jpg`
 // pré-carrega as imagens para o visor girar sem engasgar
 DECK.forEach(c=>{const im=new Image();im.src=c.img});
 
+
+/* Conselhos por área. Arcanos maiores: texto próprio para cada área,
+   na ordem [relac. normal, relac. invertida, finanças normal, finanças invertida, trabalho normal, trabalho invertida] */
+const AREAS = {
+ rel:{nome:"Relacionamentos",t:"nos seus laços"},
+ fin:{nome:"Conselho Financeiro",t:"nas suas finanças"},
+ tra:{nome:"Trabalho & Estudos",t:"no trabalho e nos estudos"}
+};
+const CONSELHOS_MAIORES = [
+ ["Deixe a relação respirar com leveza: um convite inesperado pode renovar o vínculo.","Cuidado com promessas feitas no impulso; combinem expectativas antes de se jogar.","Abra espaço para uma oportunidade nova, mas só com um valor que você pode perder.","Evite gastos por impulso e apostas sem pesquisa.","Comece aquele curso ou projeto sem esperar estar pronta.","Falta planejamento: anote os próximos passos antes de mudar de rumo."],
+ ["Diga com clareza o que você sente; suas palavras têm força agora.","Desconfie de charme demais e de jogos de convencimento, seus ou dos outros.","Use o que você já tem: uma habilidade sua pode virar renda.","Desconfie de propostas boas demais para ser verdade.","Junte suas ferramentas e mostre do que é capaz: é hora de apresentar.","Energia espalhada em mil tarefas; escolha uma e termine."],
+ ["Escute mais do que fala; nem tudo precisa ser dito hoje.","Algo está sendo escondido. Uma conversa honesta desfaz o mal-estar.","Antes de decidir, estude com calma e ouça sua intuição sobre os números.","Faltam informações: leia as letras miúdas antes de assinar.","Estude em silêncio e aprofunde; o conhecimento discreto vale ouro.","Você está ignorando o que já sabe. Confie na sua leitura da situação."],
+ ["Cuide e deixe-se cuidar: gestos de carinho fortalecem os laços.","Não se anule para agradar; cuidar de si também é cuidar do outro.","Momento fértil: invista no que cresce devagar e com constância.","Conforto custa caro: revise gastos com mimos e excessos.","Criatividade em alta; trabalhos com seu toque pessoal florescem.","Bloqueio criativo: descanse e volte ao que te dá prazer em fazer."],
+ ["Estabeleça limites saudáveis e acordos claros.","Controle demais sufoca. Troque a ordem pelo diálogo.","Organize o orçamento com disciplina: metas, prazos e anotações.","Rigidez ou descontrole: reveja quem manda no seu dinheiro.","Monte uma rotina firme e assuma o comando do seu tempo.","Atrito com chefe ou professor; mostre firmeza sem confronto."],
+ ["Valores em comum unem. O conselho de alguém mais velho ajuda.","Pressões da família ou da tradição pesam; escolha pelo que você acredita.","Prefira caminhos seguros e peça orientação de quem entende.","Fuja da fórmula pronta: o que serve para todos pode não servir para você.","Procure um mentor, um curso formal ou um método já testado.","O método de sempre não está funcionando; experimente outro jeito de aprender."],
+ ["Escolha com o coração, mas alinhe valores: o vínculo pede compromisso.","Desencontro de valores; conversem antes de decidir qualquer coisa.","Uma decisão importante: escolha o que combina com seus valores.","Indecisão entre opções custa dinheiro; defina um critério e decida.","Parcerias funcionam: um trabalho ou estudo em dupla rende mais.","Dividida entre dois caminhos? Liste prós e contras e escolha um."],
+ ["Seguir juntos exige direção comum; combinem para onde estão indo.","Cada um puxando para um lado: parem e reencontrem o objetivo comum.","Foco e disciplina levam à meta; mantenha o plano.","Gastos fora de controle; retome as rédeas antes de avançar.","Avance com determinação: provas, entregas e metas estão ao seu alcance.","Pressa e falta de foco atrapalham; organize antes de acelerar."],
+ ["Paciência e gentileza resolvem mais do que discussão.","Raiva guardada ou insegurança; fale do que sente, com calma.","Domine impulsos de consumo com calma e constância.","A ansiedade com dinheiro leva a más escolhas; respire antes de decidir.","Persistência gentil: um pouco por dia vence a matéria difícil.","Confiança baixa; lembre-se do que você já conquistou."],
+ ["Um tempo sozinha ajuda a entender o que você quer das pessoas.","Isolamento demais esfria os vínculos; procure quem te faz bem.","Reflita antes de gastar: menos é mais neste momento.","Evitar olhar as contas não as resolve; encare os números.","Estudo profundo e concentrado; desligue as distrações.","Isolada demais no problema; peça ajuda a colegas ou professores."],
+ ["Os ciclos mudam: receba a nova fase com abertura.","Você repete o mesmo padrão; perceba o ciclo para quebrá-lo.","Maré favorável: aproveite, mas guarde para a próxima virada.","Aperto passageiro; corte o supérfluo e espere a virada.","Oportunidades surgindo: esteja pronta para agarrar a chance.","Imprevistos atrasam planos; tenha um plano B."],
+ ["Equilíbrio entre dar e receber; seja justa com o outro e consigo.","Algo está desigual; diga o que precisa ser ajustado.","Contratos, impostos e acordos em dia; decida com a razão.","Cuidado com dívidas e papéis pendentes; regularize logo.","Seja honesta e organizada: esforço justo traz resultado justo.","Avaliação injusta ou erro seu? Assuma a sua parte e corrija."],
+ ["Veja a situação pelos olhos do outro antes de reagir.","Sacrifícios sem retorno; pare de esperar que o outro mude.","Adie grandes compras; esperar agora é ganhar depois.","Dinheiro parado por indecisão; dê a si mesma um prazo para agir.","Uma pausa ou um novo ponto de vista destrava o projeto.","Procrastinação disfarçada de espera; comece hoje, mesmo pequeno."],
+ ["Algo precisa terminar para o vínculo renascer: um hábito, uma mágoa ou um ciclo.","Apego ao que já acabou; permita-se seguir em frente.","Corte gastos e encerre dívidas antigas; um recomeço está perto.","Resistência a mudar hábitos de consumo; a mudança é necessária.","O fim de uma fase abre outra: nova área, novo curso ou nova rotina.","Insistindo no que já não serve; tenha coragem de encerrar."],
+ ["Paciência e meio-termo; jeitos diferentes podem se completar.","Excessos e brigas por pouco; volte ao equilíbrio.","Equilibre gastar e poupar; constância vale mais que esforço extremo.","O que sai não bate com o que entra; ajuste as doses.","Dose o esforço: pausas regulares rendem mais que maratonas.","Sobrecarga; reduza o ritmo antes de se esgotar."],
+ ["Observe ciúmes e dependências; desejo forte pede responsabilidade.","Você está se soltando de um padrão que prendia; siga firme.","Cuidado com dívidas, cartão de crédito e compras compulsivas.","Hora de sair das dívidas: um plano firme quebra as correntes.","Perceba se está presa a um emprego ou curso só por medo.","Você está largando a procrastinação; mantenha o ritmo."],
+ ["Uma verdade vem à tona; mesmo difícil, ela limpa o terreno.","Evitar a crise só a adia; conversem antes que desabe.","Imprevisto possível; tenha uma reserva de emergência.","Sinais de alerta foram ignorados; ajuste agora para evitar o tombo.","Mudança brusca de planos; adapte-se rápido e reconstrua melhor.","Algo está prestes a ruir; revise o projeto antes do prazo."],
+ ["Esperança e cura; um gesto sincero reaproxima as pessoas.","Desânimo com os outros; volte a confiar, aos poucos.","Planeje com otimismo realista; metas de longo prazo dão certo.","O pessimismo atrapalha; pequenos avanços também contam.","Siga seus sonhos profissionais; você está no caminho certo.","Falta motivação; lembre-se do porquê de estudar ou trabalhar."],
+ ["Nem tudo está claro; evite conclusões apressadas e fofocas.","Mal-entendidos se desfazem; a verdade aparece.","Cuidado com golpes e informações confusas; confira tudo.","A situação fica mais clara; agora dá para planejar.","Insegurança com o futuro; anote fatos, não medos.","A confusão passa; o caminho fica mais nítido."],
+ ["Alegria e transparência; ótimo momento para celebrar juntos.","Cobranças encobrem a alegria; brinque mais, cobre menos.","Fase próspera; colha os frutos e compartilhe.","Ganhos menores que o esperado, mas ainda positivos.","Sucesso e reconhecimento; mostre seu trabalho.","Confiança demais; revise antes de entregar."],
+ ["Perdão e recomeço; uma conversa importante renova os laços.","Ressentimentos antigos; revise o passado sem se condenar.","Faça um balanço das finanças e decida com consciência.","Você repete erros antigos com dinheiro; aprenda com eles.","Um chamado profissional; responda à sua vocação.","O medo de ser julgada te trava; arrisque mesmo assim."],
+ ["Plenitude; celebre o que vocês construíram juntos.","Falta fechar um ciclo; resolva o pendente para seguir inteira.","Meta alcançada ou quase; comemore com responsabilidade.","Quase lá: não abandone o plano no final.","Conclusão e conquista: formatura, entrega, promoção.","Falta o último passo; termine o que começou."]
+];
+// Arcanos menores: frase do número na área + dica do naipe na área
+const NAIPE_AREA = {
+ paus:{rel:"Tome a iniciativa: proponha um encontro ou uma conversa franca.",fin:"Ponha energia em gerar renda: uma ideia ou um projeto paralelo.",tra:"Mão na massa: ação vale mais que planejar sem fim."},
+ copas:{rel:"Mostre o que sente; a vulnerabilidade aproxima.",fin:"Repare em como suas emoções guiam seus gastos.",tra:"Busque o que te motiva: prazer no estudo melhora o resultado."},
+ espadas:{rel:"Fale com clareza e escute sem armadura.",fin:"Analise os números com frieza antes de decidir.",tra:"Organize as ideias: resumos, listas e prioridades."},
+ ouros:{rel:"Demonstre afeto com presença e atitudes concretas.",fin:"Pense no longo prazo: poupar um pouco todo mês faz diferença.",tra:"Constância e prática diária constroem a habilidade."}
+};
+DECK.forEach((c,i)=>{
+  c.area={};
+  Object.keys(AREAS).forEach((a,k)=>{
+    if(c.maior){c.area[a]=[CONSELHOS_MAIORES[i][k*2],CONSELHOS_MAIORES[i][k*2+1]]}
+    else{const [,up,rev]=NUMEROS[c.rank-1],t=AREAS[a].t,d=NAIPE_AREA[c.naipe.id][a];
+      c.area[a]=[up.replace("{t}",t)+" "+d,rev.replace("{t}",t)+" "+d]}
+  });
+});
+// texto que aparece para uma carta sorteada, conforme o modo
+const texto=(x,m)=>m.area?x.c.area[m.area][x.inv?1:0]:(x.inv?x.c.rev:x.c.up);
+
+// "Carta Única" é só a tela inicial do menu: não sorteia nada (inicio:true)
 const MODOS = [
- {nome:"Carta Única",n:1},
+ {nome:"Carta Única",n:0,inicio:true},
  {nome:"Passado, Presente, Futuro",n:3,pos:["Passado","Presente","Futuro"]},
- {nome:"Carta da Semana",n:1,semana:true}
+ {nome:"Carta da Semana",n:1,semana:true},
+ {nome:"Relacionamentos",n:1,area:"rel",sub:"amor, família e amigos"},
+ {nome:"Conselho Financeiro",n:1,area:"fin"},
+ {nome:"Trabalho & Estudos",n:1,area:"tra"}
 ];
 
 /* ============ 2. SORTE: aleatório e semente da semana ============ */
@@ -293,7 +349,7 @@ function recibo(modo,tiragem){
   const partes=tiragem.map((x,i)=>`${modo.pos?`<div class="pos">— ${modo.pos[i].toUpperCase()} —</div>`:""}
     <h3>${x.c.nome}</h3>${arte(x.c,x.inv)}
     <div>Orientação: ${x.inv?"Invertida":"Normal"}<br>Elemento: ${x.c.el}<br>${x.c.maior?"Astro: "+x.c.astro:"Naipe: "+x.c.naipe.nome}</div>
-    <hr><div>${x.inv?x.c.rev:x.c.up}</div>`).join("");
+    <hr>${modo.area?`<div class="sm">CONSELHO · ${AREAS[modo.area].nome.toUpperCase()}</div>`:""}<div>${texto(x,modo)}</div>`).join("");
   const el=document.createElement("article");el.className="rc";
   el.innerHTML=`<div class="sm">MÁQUINA DE TARÔ</div><div class="sm">${modo.nome.toUpperCase()} · ${data}</div>${partes}<hr><div class="sm">até a próxima</div><button class="cp">Copiar texto</button>`;
   return el;
@@ -317,16 +373,17 @@ function tela(){
   const m=MODOS[S.modo];let h="";
   switch(S.st){
     case"boot":h=`${titulo}<div class="s dots">despertando</div>`;break;
-    case"menu":{const extra=m.semana?`<div class="s">semana ${semanaISO(new Date())[1]}</div>`:"";
-      h=`${titulo}<div class="arr">▲</div><div class="big">${m.nome}</div><div class="arr">▼</div>${extra}<div class="s">aperte ● para começar</div>`;break}
+    case"menu":{const extra=m.semana?`<div class="s">semana ${semanaISO(new Date())[1]}</div>`:m.sub?`<div class="s">${m.sub}</div>`:"";
+      const dica=m.inicio?"use ▲ ▼ para escolher uma leitura":"aperte ● para começar";
+      h=`${titulo}<div class="arr">▲</div><div class="big">${m.nome}</div><div class="arr">▼</div>${extra}<div class="s">${dica}</div>`;break}
     case"adivinhando":h=`<div class="t dots">Adivinhando</div>${m.pos?`<div class="s">${m.pos[S.pag]}</div>`:""}`;break;
     case"resultado":{const x=S.tiragem[S.pag];
-      h=`<div class="res"><img class="lci${x.inv?" rev":""}" src="${x.c.img}" alt=""><div>${m.pos?`<div class="s">${m.pos[S.pag]} · ${S.pag+1}/3</div>`:""}<div class="t">${x.c.nome}</div><div class="s">${x.inv?"invertida":"normal"}</div><div class="b">${x.inv?x.c.rev:x.c.up}</div></div></div><div class="s">${m.pos?"▲▼ ver cartas · ":""}● continuar</div>`;break}
+      h=`<div class="res"><img class="lci${x.inv?" rev":""}" src="${x.c.img}" alt=""><div>${m.pos?`<div class="s">${m.pos[S.pag]} · ${S.pag+1}/3</div>`:""}<div class="t">${x.c.nome}</div><div class="s">${x.inv?"invertida":"normal"}</div><div class="b">${texto(x,m)}</div></div></div><div class="s">${m.pos?"▲▼ ver cartas · ":""}● continuar</div>`;break}
     case"imprimir":h=`<div class="t">Imprimir recibo?</div><div class="s">▲ sim &nbsp;&nbsp; ▼ não</div>`;break;
     case"imprimindo":h=`<div class="t dots">Imprimindo</div>`;break;
     case"tchau":h=`<div class="t">Até a próxima…</div>`;break;
   }
-  scr.innerHTML=h;
+  scr.innerHTML=h;scr.classList.toggle("tight",S.st==="resultado");
   $("states").innerHTML=Object.entries(ESTADOS).map(([k,v])=>`<span class="${k===S.st?"on":""}">${v}</span>`).join("");
   $("ledR").classList.toggle("on",["adivinhando","imprimindo"].includes(S.st));
 }
@@ -346,7 +403,7 @@ function entrada(b){
     case"menu":
       if(b==="up")S.modo=(S.modo+MODOS.length-1)%MODOS.length;
       if(b==="dn")S.modo=(S.modo+1)%MODOS.length;
-      if(b==="ok")return adivinhar();
+      if(b==="ok"){if(m.inicio)return;return adivinhar()} // na tela inicial o ● não faz nada
       return tela();
     case"resultado":
       if(b==="ok")return ir("imprimir");
