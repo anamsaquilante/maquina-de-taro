@@ -20,7 +20,11 @@ Nas leituras por área, cada arcano maior tem um conselho próprio; nos menores,
 
 Veja também `COMO-FUNCIONA.txt`, que explica a máquina de estados e cada parte em detalhe.
 
-Tudo está em `index.html`, em 5 partes comentadas:
+O projeto tem três arquivos de código:
+
+- `index.html` — a estrutura da página (a máquina, os botões e a bandeja de recibos).
+- `style.css` — a aparência.
+- `script.js` — a lógica, em 5 partes comentadas:
 
 1. **Dados** — as 78 cartas e seus significados.
 2. **Sorteio** — embaralhamento de Fisher–Yates; a Carta da Semana usa dispositivo + ano + semana como semente.

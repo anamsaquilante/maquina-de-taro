@@ -17,8 +17,16 @@ e cada botão só faz algo no estado certo.
   - Até a próxima .. despedida; volta sozinha ao Menu.
 
 
-PARTES DO PROGRAMA (todas em index.html, em 5 blocos comentados)
-----------------------------------------------------------------
+ARQUIVOS
+--------
+  - index.html ... estrutura da página (máquina, botões, bandeja de recibos)
+  - style.css .... aparência (cores, fontes, animações)
+  - script.js .... lógica do programa
+  - cartas/ ...... as 78 imagens
+
+
+PARTES DO PROGRAMA (em script.js, em 5 blocos comentados)
+---------------------------------------------------------
 
 1. BARALHO (dados)
    Uma lista com as 78 cartas, cada uma ligada à sua imagem do tarô
