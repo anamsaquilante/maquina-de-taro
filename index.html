@@ -143,29 +143,6 @@ button{font:inherit;cursor:pointer}
   <div class="tray" id="tray"></div>
 </section>
 
-<style>
-.states{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
-.states span{padding:6px 12px;border-radius:999px;border:1px solid #ffffff33;font:13px "Courier Prime",monospace;color:var(--mute)}
-.states span.on{background:var(--lcd);color:var(--lcdink);border-color:var(--lcd)}
-.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin:0;padding:0;list-style:none}
-.parts li{border-top:1px solid #ffffff33;padding-top:10px}
-.parts b{font-family:"IM Fell English SC",serif;font-weight:400;font-size:19px;display:block}
-.parts span{color:var(--mute);font-size:15px}
-</style>
-<section class="band wrap" aria-label="Como funciona">
-  <h2>Como funciona por dentro</h2>
-  <p class="note">O programa é uma máquina de estados. O estado aceso abaixo é onde a máquina está agora; cada botão só faz algo no estado certo.</p>
-  <div class="states" id="states"></div>
-  <ul class="parts">
-    <li><b>Baralho</b><span>Uma lista com as 78 cartas, cada uma ligada à sua imagem do tarô Rider-Waite-Smith (pasta <code>cartas/</code>). Os 22 arcanos maiores têm texto próprio; os 56 menores combinam o tema do naipe com o tema do número.</span></li>
-    <li><b>Sorteio</b><span>Embaralhamento de Fisher–Yates com números aleatórios do navegador, mais 50% de chance de a carta sair invertida.</span></li>
-    <li><b>Carta da semana</b><span>Usa o ano e o número da semana como semente: todo mundo vê a mesma carta até domingo.</span></li>
-    <li><b>Visor de cartas</b><span>Substitui o motor: troca de carta várias vezes, cada vez mais devagar, até parar na sorteada.</span></li>
-    <li><b>Impressora</b><span>Um recibo em HTML que cresce aos trancos para fora da fenda e depois cai na bandeja.</span></li>
-    <li><b>Leituras por área</b><span>Relacionamentos, Finanças e Trabalho &amp; Estudos: cada arcano maior tem um conselho próprio por área; nos menores, o conselho junta o sentido do número com uma dica do naipe para aquela área.</span></li>
-    <li><b>Botões</b><span>▲ ▼ navegam, ● confirma. O teclado faz o mesmo com as setas e Enter.</span></li>
-  </ul>
-</section>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="p-paus" viewBox="0 0 24 24"><path d="M12 2v20M12 7l-4-3M12 11l4-3M12 16l-4-3" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></symbol>
@@ -366,6 +343,7 @@ async function imprimir(el){
 }
 
 /* ============ 4. MÁQUINA DE ESTADOS ============ */
+// nomes dos estados (referência; ver COMO-FUNCIONA.txt)
 const ESTADOS={boot:"Despertar",menu:"Menu",adivinhando:"Adivinhando",resultado:"Resultado",imprimir:"Imprimir?",imprimindo:"Imprimindo",tchau:"Até a próxima"};
 const S={st:"boot",modo:0,tiragem:[],pag:0};
 const titulo=`<div class="t">A Máquina de Tarô</div>`;
@@ -384,7 +362,6 @@ function tela(){
     case"tchau":h=`<div class="t">Até a próxima…</div>`;break;
   }
   scr.innerHTML=h;scr.classList.toggle("tight",S.st==="resultado");
-  $("states").innerHTML=Object.entries(ESTADOS).map(([k,v])=>`<span class="${k===S.st?"on":""}">${v}</span>`).join("");
   $("ledR").classList.toggle("on",["adivinhando","imprimindo"].includes(S.st));
 }
 function ir(st){S.st=st;tela()}

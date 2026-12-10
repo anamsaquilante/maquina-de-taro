@@ -18,6 +18,8 @@ Nas leituras por área, cada arcano maior tem um conselho próprio; nos menores,
 
 ## Como o código é organizado
 
+Veja também `COMO-FUNCIONA.txt`, que explica a máquina de estados e cada parte em detalhe.
+
 Tudo está em `index.html`, em 5 partes comentadas:
 
 1. **Dados** — as 78 cartas e seus significados.

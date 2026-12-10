@@ -1,0 +1,61 @@
+MÁQUINA DE TARÔ — COMO FUNCIONA POR DENTRO
+==========================================
+
+O programa é uma MÁQUINA DE ESTADOS: a máquina está sempre em um estado,
+e cada botão só faz algo no estado certo.
+
+  Despertar -> Menu -> Adivinhando -> Resultado -> Imprimir? -> Imprimindo -> Até a próxima -> Menu
+
+  - Despertar ...... tela de abertura; botões ignorados.
+  - Menu ........... ▲ ▼ trocam a leitura; ● começa (exceto em "Carta Única",
+                     que é só a tela inicial e não sorteia nada).
+  - Adivinhando .... o visor gira as cartas; botões ignorados.
+  - Resultado ...... mostra a carta e o texto; ▲ ▼ trocam de carta na tiragem
+                     de 3; ● segue.
+  - Imprimir? ...... ▲ sim, ▼ não.
+  - Imprimindo ..... o recibo sai da fenda; botões ignorados.
+  - Até a próxima .. despedida; volta sozinha ao Menu.
+
+
+PARTES DO PROGRAMA (todas em index.html, em 5 blocos comentados)
+----------------------------------------------------------------
+
+1. BARALHO (dados)
+   Uma lista com as 78 cartas, cada uma ligada à sua imagem do tarô
+   Rider-Waite-Smith (pasta cartas/, arquivos 01.jpg a 78.jpg na mesma
+   ordem da lista DECK). Os 22 arcanos maiores têm texto próprio; os 56
+   menores combinam o tema do naipe com o tema do número.
+
+2. SORTEIO
+   Embaralhamento de Fisher–Yates com números aleatórios do navegador,
+   mais 50% de chance de a carta sair invertida.
+   Carta da Semana: usa o ano e o número da semana como "semente", então
+   todo mundo vê a mesma carta até domingo.
+
+3. "HARDWARE" VIRTUAL
+   - Visor de cartas: substitui o motor. Troca de carta várias vezes,
+     cada vez mais devagar, até parar na sorteada.
+   - Impressora: um recibo em HTML que cresce aos trancos para fora da
+     fenda e depois cai na bandeja de recibos.
+
+4. MÁQUINA DE ESTADOS
+   As funções tela() (desenha a tela LCD conforme o estado) e entrada()
+   (decide o que cada botão faz em cada estado).
+
+5. BOTÕES E TECLADO
+   ▲ ▼ navegam, ● confirma. O teclado faz o mesmo com as setas e Enter.
+
+
+LEITURAS DISPONÍVEIS
+--------------------
+  - Carta Única ................. só a tela inicial do menu
+  - Passado, Presente, Futuro ... 3 cartas
+  - Carta da Semana ............. 1 carta, igual para todos na semana
+  - Relacionamentos ............. 1 carta, conselho para amor, família e amigos
+  - Conselho Financeiro ......... 1 carta
+  - Trabalho & Estudos .......... 1 carta
+
+Nas leituras por área, cada arcano maior tem um conselho próprio por área
+(lista CONSELHOS_MAIORES); nos menores, o conselho junta o sentido do
+número com uma dica do naipe para aquela área (lista NAIPE_AREA).
+Para mudar os textos, edite essas listas.
