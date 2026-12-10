@@ -9,7 +9,7 @@ Abra `index.html` no navegador. Use os botões da máquina ou o teclado (↑ ↓
 O menu começa em **Carta Única**, que é só a tela inicial (o ● não sorteia nada ali). Use ▲ ▼ para escolher uma leitura:
 
 - **Passado, Presente, Futuro**
-- **Carta da Semana** (a mesma carta para todo mundo até domingo)
+- **Carta da Semana** (cada dispositivo tem a sua carta, que fica a mesma até domingo)
 - **Relacionamentos** (amor, família e amigos)
 - **Conselho Financeiro**
 - **Trabalho & Estudos**
@@ -23,7 +23,7 @@ Veja também `COMO-FUNCIONA.txt`, que explica a máquina de estados e cada parte
 Tudo está em `index.html`, em 5 partes comentadas:
 
 1. **Dados** — as 78 cartas e seus significados.
-2. **Sorteio** — embaralhamento de Fisher–Yates; a Carta da Semana usa ano + semana como semente.
+2. **Sorteio** — embaralhamento de Fisher–Yates; a Carta da Semana usa dispositivo + ano + semana como semente.
 3. **Hardware virtual** — o visor de cartas (no lugar do motor) e a impressora de recibos.
 4. **Máquina de estados** — Despertar → Menu → Adivinhando → Resultado → Imprimir? → Imprimindo → Até a próxima.
 5. **Botões e teclado**.

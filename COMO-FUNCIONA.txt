@@ -29,8 +29,17 @@ PARTES DO PROGRAMA (todas em index.html, em 5 blocos comentados)
 2. SORTEIO
    Embaralhamento de Fisher–Yates com números aleatórios do navegador,
    mais 50% de chance de a carta sair invertida.
-   Carta da Semana: usa o ano e o número da semana como "semente", então
-   todo mundo vê a mesma carta até domingo.
+   Carta da Semana: a "semente" do sorteio junta o código do dispositivo
+   com o ano e o número da semana. Assim cada aparelho tem a sua carta,
+   que fica a mesma até domingo e muda na semana seguinte.
+
+   Como o dispositivo é identificado: na primeira visita o programa cria
+   um código aleatório e guarda no navegador (localStorage, chave
+   "taro-dispositivo"). Nas próximas visitas ele lê esse código.
+   Se o navegador não permitir guardar dados, usa como reserva uma mistura
+   de características do aparelho (navegador, tamanho da tela, idioma,
+   fuso horário). Limpar os dados do navegador ou usar outro navegador
+   no mesmo computador conta como um dispositivo novo.
 
 3. "HARDWARE" VIRTUAL
    - Visor de cartas: substitui o motor. Troca de carta várias vezes,
@@ -50,7 +59,7 @@ LEITURAS DISPONÍVEIS
 --------------------
   - Carta Única ................. só a tela inicial do menu
   - Passado, Presente, Futuro ... 3 cartas
-  - Carta da Semana ............. 1 carta, igual para todos na semana
+  - Carta da Semana ............. 1 carta por dispositivo, a mesma até domingo
   - Relacionamentos ............. 1 carta, conselho para amor, família e amigos
   - Conselho Financeiro ......... 1 carta
   - Trabalho & Estudos .......... 1 carta
