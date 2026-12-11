@@ -23,6 +23,8 @@ ARQUIVOS
   - style.css .... aparência (cores, fontes, animações)
   - script.js .... lógica do programa
   - cartas/ ...... as 78 imagens
+  - MaquinaDeTaro.exe ... a máquina como programa de Windows
+  - desktop/ ............ o que gera o .exe (build.js, neutralino.config.json, icone.png)
 
 
 PARTES DO PROGRAMA (em script.js, em 5 blocos comentados)
@@ -76,3 +78,20 @@ Nas leituras por área, cada arcano maior tem um conselho próprio por área
 (lista CONSELHOS_MAIORES); nos menores, o conselho junta o sentido do
 número com uma dica do naipe para aquela área (lista NAIPE_AREA).
 Para mudar os textos, edite essas listas.
+
+
+O PROGRAMA PARA WINDOWS (.exe)
+------------------------------
+O .exe não reescreve a máquina: ele é uma janela que mostra a mesma página
+(index.html + style.css + script.js), usando o navegador que já vem no
+Windows (WebView2). Quem monta isso é o Neutralinojs.
+
+  desktop/build.js faz, em ordem:
+    1. copia index.html, style.css, script.js e cartas/ para desktop/resources/
+    2. copia as fontes para dentro do programa e troca o link do Google
+       Fonts por fontes.css (assim funciona sem internet)
+    3. baixa o Neutralino na primeira vez (npx neu update)
+    4. monta tudo num único arquivo (npx neu build --embed-resources) e
+       copia para MaquinaDeTaro.exe na pasta do projeto
+
+  Para gerar de novo:  cd desktop  →  npm install  →  npm run build

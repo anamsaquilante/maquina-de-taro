@@ -1,0 +1,38 @@
+{
+  "applicationId": "br.anamsaquilante.maquinadetaro",
+  "applicationName": "Máquina de Tarô",
+  "author": "anamsaquilante",
+  "description": "Máquina de Tarô",
+  "version": "1.0.0",
+  "defaultMode": "window",
+  "documentRoot": "/resources/",
+  "url": "/",
+  "enableServer": true,
+  "enableNativeAPI": false,
+  "tokenSecurity": "one-time",
+  "logging": {
+    "enabled": false,
+    "writeToLogFile": false
+  },
+  "modes": {
+    "window": {
+      "title": "Máquina de Tarô",
+      "width": 860,
+      "height": 900,
+      "minWidth": 400,
+      "minHeight": 500,
+      "center": true,
+      "resizable": true,
+      "icon": "/resources/icone.png",
+      "enableInspector": false,
+      "exitProcessOnClose": true
+    }
+  },
+  "cli": {
+    "binaryName": "maquina-de-taro",
+    "resourcesPath": "/resources/",
+    "extensionsPath": "/extensions/",
+    "binaryVersion": "nightly",
+    "clientVersion": ""
+  }
+}

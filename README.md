@@ -35,3 +35,17 @@ O projeto tem três arquivos de código:
 ## Imagens
 
 As cartas em `cartas/01.jpg` … `cartas/78.jpg` seguem a ordem do baralho no código. São do tarô Rider-Waite-Smith (Pamela Colman Smith, 1909), na versão levemente recolorida e traduzida pelo Tarot Diário Blog (tarotdiario.com.br).
+
+## Versão para Windows (.exe)
+
+`MaquinaDeTaro.exe` é a máquina como programa de Windows: dois cliques e ela abre numa janela própria, sem navegador e sem internet (as fontes e as cartas estão dentro do arquivo). Ela usa o WebView2, que já vem no Windows 10 e 11.
+
+Para gerar o .exe de novo depois de mudar o código (precisa do Node.js instalado):
+
+```
+cd desktop
+npm install
+npm run build
+```
+
+O `build.js` copia `index.html`, `style.css`, `script.js` e `cartas/` para dentro do programa, troca as fontes do Google por fontes locais e monta o .exe com o [Neutralinojs](https://neutralino.js.org). O nome, o tamanho da janela e o ícone ficam em `desktop/neutralino.config.json` e `desktop/icone.png`.

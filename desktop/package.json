@@ -1,0 +1,16 @@
+{
+  "name": "maquina-de-taro-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gera o MaquinaDeTaro.exe (Windows) a partir dos arquivos do projeto",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "devDependencies": {
+    "@fontsource/caveat": "^5",
+    "@fontsource/courier-prime": "^5",
+    "@fontsource/im-fell-english": "^5",
+    "@fontsource/im-fell-english-sc": "^5",
+    "@neutralinojs/neu": "^11"
+  }
+}
