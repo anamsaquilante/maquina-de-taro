@@ -6,12 +6,12 @@ Versão só em software de uma máquina de tarô de bancada: tela LCD, visor que
 
 Abra `index.html` no navegador. Use os botões da máquina ou o teclado (↑ ↓ e Enter).
 
-O menu começa em **Carta Única**, que é só a tela inicial (o ● não sorteia nada ali). Use ▲ ▼ para escolher uma leitura:
+O menu começa em **Escolha sua Leitura**, que é só a tela inicial (o ● não sorteia nada ali). Use ▲ ▼ para escolher uma leitura:
 
 - **Passado, Presente, Futuro**
 - **Carta da Semana** (cada dispositivo tem a sua carta, que fica a mesma até domingo)
 - **Relacionamentos** (amor, família e amigos)
-- **Conselho Financeiro**
+- **Financeiro**
 - **Trabalho & Estudos**
 
 Nas leituras por área, cada arcano maior tem um conselho próprio; nos menores, o conselho junta o sentido do número com uma dica do naipe para aquela área.

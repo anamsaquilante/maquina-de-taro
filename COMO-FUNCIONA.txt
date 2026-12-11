@@ -7,7 +7,7 @@ e cada botão só faz algo no estado certo.
   Despertar -> Menu -> Adivinhando -> Resultado -> Imprimir? -> Imprimindo -> Até a próxima -> Menu
 
   - Despertar ...... tela de abertura; botões ignorados.
-  - Menu ........... ▲ ▼ trocam a leitura; ● começa (exceto em "Carta Única",
+  - Menu ........... ▲ ▼ trocam a leitura; ● começa (exceto em "Escolha sua Leitura",
                      que é só a tela inicial e não sorteia nada).
   - Adivinhando .... o visor gira as cartas; botões ignorados.
   - Resultado ...... mostra a carta e o texto; ▲ ▼ trocam de carta na tiragem
@@ -65,11 +65,11 @@ PARTES DO PROGRAMA (em script.js, em 5 blocos comentados)
 
 LEITURAS DISPONÍVEIS
 --------------------
-  - Carta Única ................. só a tela inicial do menu
+  - Escolha sua Leitura ......... só a tela inicial do menu
   - Passado, Presente, Futuro ... 3 cartas
   - Carta da Semana ............. 1 carta por dispositivo, a mesma até domingo
   - Relacionamentos ............. 1 carta, conselho para amor, família e amigos
-  - Conselho Financeiro ......... 1 carta
+  - Financeiro .................. 1 carta
   - Trabalho & Estudos .......... 1 carta
 
 Nas leituras por área, cada arcano maior tem um conselho próprio por área
